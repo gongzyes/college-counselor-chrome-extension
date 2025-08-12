@@ -1,0 +1,38 @@
+{
+  "name": "counselor-assistant-chrome-extension",
+  "version": "1.2.0",
+  "description": "高校辅导员提效助手Chrome插件",
+  "main": "background.js",
+  "scripts": {
+    "build": "echo 'Building extension...' && echo 'Extension built successfully!'",
+    "dev": "echo 'Development mode - no build required for simple extension'",
+    "lint": "echo 'Linting code...'",
+    "test": "echo 'Running tests...'",
+    "package": "echo 'Packaging extension for Chrome Web Store...'"
+  },
+  "keywords": [
+    "chrome-extension",
+    "assistant",
+    "productivity",
+    "ai",
+    "education",
+    "counselor"
+  ],
+  "author": "Development Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/example/counselor-assistant"
+  },
+  "devDependencies": {
+    "eslint": "^8.0.0",
+    "prettier": "^2.0.0"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "manifest": {
+    "version": 3,
+    "chrome_minimum_version": "88"
+  }
+}

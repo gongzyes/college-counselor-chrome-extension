@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "高校辅导员提效助手",
+  "version": "1.2.0",
+  "description": "专为高校辅导员打造的文书与通讯助手，提供智能文本改写、链接处理和AI写作支持",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "clipboardRead",
+    "clipboardWrite",
+    "contextMenus",
+    "activeTab",
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://api.siliconflow.cn/*",
+    "https://api.openai.com/*",
+    "https://generativelanguage.googleapis.com/*",
+    "https://api.deepseek.com/*",
+    "https://api.moonshot.cn/*",
+    "https://ark.cn-beijing.volces.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["content.css"]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "辅导员提效助手"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["notification.html", "icons/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

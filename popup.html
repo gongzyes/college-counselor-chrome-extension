@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辅导员提效助手</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <!-- 头部 -->
+    <header class="popup-header">
+      <h1 class="popup-title">辅导员提效助手</h1>
+      <button id="settingsBtn" class="settings-btn" title="设置">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M12 1v6m0 6v6"></path>
+          <path d="m9 9 3-3 3 3"></path>
+          <path d="m9 15 3 3 3-3"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- 主要内容区域 -->
+    <div id="mainContent" class="content-area">
+      <!-- 剪贴板感知区域 -->
+      <section class="clipboard-section">
+        <h2 class="section-title">剪贴板内容处理</h2>
+        <div id="clipboardContent" class="clipboard-content">
+          <div class="clipboard-placeholder">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            </svg>
+            <p>从微信、QQ等应用复制内容后，这里会自动显示</p>
+            <button id="readClipboardBtn" class="btn btn-primary">读取剪贴板</button>
+          </div>
+        </div>
+        
+        <!-- 剪贴板操作按钮 -->
+        <div id="clipboardActions" class="action-buttons" style="display: none;">
+          <button id="rewriteStudentBtn" class="btn btn-secondary">改写为学生通知</button>
+          <button id="rewriteCadreBtn" class="btn btn-secondary">改写为班干部通知</button>
+          <button id="rewriteLeaderBtn" class="btn btn-secondary">改写为向领导汇报</button>
+        </div>
+      </section>
+
+      <!-- 页面信息处理区域 -->
+      <section class="page-info-section">
+        <h2 class="section-title">当前页面信息</h2>
+        <div class="page-info-content">
+          <div class="page-info-actions">
+            <button id="copyPageBasicBtn" class="btn btn-secondary">复制页面信息（标题+链接）</button>
+            <button id="copyPageAIBtn" class="btn btn-primary">复制页面信息（标题+链接+AI总结）</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 处理结果区域 -->
+      <section id="resultSection" class="result-section" style="display: none;">
+        <h2 class="section-title">处理结果</h2>
+        <div class="result-content">
+          <textarea id="resultText" class="result-textarea" readonly></textarea>
+          <div class="result-actions">
+            <button id="copyResultBtn" class="btn btn-primary">复制内容</button>
+            <button id="clearResultBtn" class="btn btn-outline">清空</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Prompt生成器 -->
+      <section class="prompt-section">
+        <h2 class="section-title">写作Prompt生成器</h2>
+        <div class="prompt-content">
+          <div class="prompt-type-selector">
+            <label for="promptType">文档类型：</label>
+            <select id="promptType" class="form-select">
+              <option value="news">新闻稿</option>
+              <option value="summary">活动总结</option>
+              <option value="speech">发言稿</option>
+            </select>
+          </div>
+          
+          <div class="prompt-input">
+            <label for="promptInput">活动信息或素材：</label>
+            <textarea id="promptInput" class="form-textarea" 
+                      placeholder="请输入活动基本信息、流程、参与人员等相关内容..."></textarea>
+          </div>
+          
+          <button id="generatePromptBtn" class="btn btn-primary">生成写作Prompt</button>
+        </div>
+      </section>
+
+      <!-- 生成的Prompt结果 -->
+      <section id="promptResultSection" class="result-section" style="display: none;">
+        <h2 class="section-title">生成的Prompt</h2>
+        <div class="result-content">
+          <textarea id="promptResultText" class="result-textarea" readonly></textarea>
+          <div class="result-actions">
+            <button id="copyPromptBtn" class="btn btn-primary">复制Prompt</button>
+            <button id="clearPromptBtn" class="btn btn-outline">清空</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 设置页面 -->
+    <div id="settingsContent" class="content-area" style="display: none;">
+      <header class="settings-header">
+        <button id="backBtn" class="back-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5"></path>
+            <path d="m12 19-7-7 7-7"></path>
+          </svg>
+        </button>
+        <h2>AI服务配置</h2>
+      </header>
+
+      <!-- 全局设置 -->
+      <section class="global-settings">
+        <div class="setting-item">
+          <label for="activeService">当前激活服务：</label>
+          <select id="activeService" class="form-select">
+            <option value="">请选择服务商</option>
+            <option value="siliconflow">硅基流动</option>
+            <option value="openai">OpenAI</option>
+            <option value="gemini">Gemini</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="moonshot">月之暗面</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- 服务商配置标签页 -->
+      <section class="service-tabs">
+        <div class="tab-buttons">
+          <button class="tab-btn active" data-service="siliconflow">硅基流动</button>
+          <button class="tab-btn" data-service="openai">OpenAI</button>
+          <button class="tab-btn" data-service="gemini">Gemini</button>
+          <button class="tab-btn" data-service="deepseek">DeepSeek</button>
+          <button class="tab-btn" data-service="moonshot">月之暗面</button>
+        </div>
+
+        <!-- 硅基流动配置 -->
+        <div class="tab-content active" data-service="siliconflow">
+          <div class="service-config">
+            <div class="config-item">
+              <label for="siliconflow-apikey">API Key：</label>
+              <input type="password" id="siliconflow-apikey" class="form-input" 
+                     placeholder="请输入硅基流动API Key">
+            </div>
+            <div class="config-item">
+              <label for="siliconflow-baseurl">Base URL：</label>
+              <input type="text" id="siliconflow-baseurl" class="form-input" 
+                     value="https://api.siliconflow.cn/v1/chat/completions" readonly>
+            </div>
+            <div class="config-item">
+              <label for="siliconflow-model">模型：</label>
+              <input type="text" id="siliconflow-model" class="form-input" 
+                     value="deepseek-ai/DeepSeek-V3">
+            </div>
+            <div class="config-actions">
+              <button class="btn btn-outline test-btn" data-service="siliconflow">连通性测试</button>
+              <span class="test-result" data-service="siliconflow"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- OpenAI配置 -->
+        <div class="tab-content" data-service="openai">
+          <div class="service-config">
+            <div class="config-item">
+              <label for="openai-apikey">API Key：</label>
+              <input type="password" id="openai-apikey" class="form-input" 
+                     placeholder="请输入OpenAI API Key">
+            </div>
+            <div class="config-item">
+              <label for="openai-baseurl">Base URL：</label>
+              <input type="text" id="openai-baseurl" class="form-input" 
+                     value="https://api.openai.com/v1/chat/completions" 
+                     placeholder="可选，用于代理">
+            </div>
+            <div class="config-item">
+              <label for="openai-model">模型：</label>
+              <input type="text" id="openai-model" class="form-input" 
+                     value="gpt-4o-mini">
+            </div>
+            <div class="config-actions">
+              <button class="btn btn-outline test-btn" data-service="openai">连通性测试</button>
+              <span class="test-result" data-service="openai"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gemini配置 -->
+        <div class="tab-content" data-service="gemini">
+          <div class="service-config">
+            <div class="config-item">
+              <label for="gemini-apikey">API Key：</label>
+              <input type="password" id="gemini-apikey" class="form-input" 
+                     placeholder="请输入Gemini API Key">
+            </div>
+            <div class="config-item">
+              <label for="gemini-model">模型：</label>
+              <input type="text" id="gemini-model" class="form-input" 
+                     value="gemini-1.5-flash">
+            </div>
+            <div class="config-actions">
+              <button class="btn btn-outline test-btn" data-service="gemini">连通性测试</button>
+              <span class="test-result" data-service="gemini"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- DeepSeek配置 -->
+        <div class="tab-content" data-service="deepseek">
+          <div class="service-config">
+            <div class="config-item">
+              <label for="deepseek-apikey">API Key：</label>
+              <input type="password" id="deepseek-apikey" class="form-input" 
+                     placeholder="请输入DeepSeek API Key">
+            </div>
+            <div class="config-item">
+              <label for="deepseek-model">模型：</label>
+              <input type="text" id="deepseek-model" class="form-input" 
+                     value="deepseek-chat">
+            </div>
+            <div class="config-actions">
+              <button class="btn btn-outline test-btn" data-service="deepseek">连通性测试</button>
+              <span class="test-result" data-service="deepseek"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 月之暗面配置 -->
+        <div class="tab-content" data-service="moonshot">
+          <div class="service-config">
+            <div class="config-item">
+              <label for="moonshot-apikey">API Key：</label>
+              <input type="password" id="moonshot-apikey" class="form-input" 
+                     placeholder="请输入月之暗面API Key">
+            </div>
+            <div class="config-item">
+              <label for="moonshot-model">模型：</label>
+              <input type="text" id="moonshot-model" class="form-input" 
+                     value="moonshot-v1-8k">
+            </div>
+            <div class="config-actions">
+              <button class="btn btn-outline test-btn" data-service="moonshot">连通性测试</button>
+              <span class="test-result" data-service="moonshot"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 保存按钮 -->
+      <div class="save-actions">
+        <button id="saveSettingsBtn" class="btn btn-primary">保存设置</button>
+      </div>
+    </div>
+
+    <!-- 加载状态 -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+      <div class="loading-spinner"></div>
+      <p>处理中...</p>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
